@@ -1,0 +1,79 @@
+<script>
+// ----------------------
+// STUDY TIMER
+// ----------------------
+let timerInterval;
+let seconds = 0;
+
+function updateTimer() {
+  const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+  const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+  const secs = String(seconds % 60).padStart(2, '0');
+  document.getElementById("timer-display").textContent = `${hrs}:${mins}:${secs}`;
+}
+
+document.getElementById("timer-start").onclick = () => {
+  if (!timerInterval) {
+    timerInterval = setInterval(() => {
+      seconds++;
+      updateTimer();
+    }, 1000);
+  }
+};
+
+document.getElementById("timer-stop").onclick = () => {
+  clearInterval(timerInterval);
+  timerInterval = null;
+};
+
+document.getElementById("timer-reset").onclick = () => {
+  seconds = 0;
+  updateTimer();
+};
+
+// ----------------------
+// PIN SYSTEM
+// ----------------------
+const pinContainer = document.getElementById("pin-container");
+const pinsUl = document.getElementById("pins-ul");
+let pins = [];
+
+document.addEventListener("dblclick", (e) => {
+  const pin = document.createElement("div");
+  pin.className = "pin";
+  pin.style.left = e.pageX + "px";
+  pin.style.top = e.pageY + "px";
+
+  const label = prompt("Label this pin:");
+  const id = Date.now();
+
+  pins.push({ id, x: e.pageX, y: e.pageY, label });
+
+  pin.dataset.id = id;
+  pin.title = label;
+
+  pin.onclick = () => window.scrollTo({ top: pin.offsetTop - 200, behavior: "smooth" });
+
+  pinContainer.appendChild(pin);
+  refreshPinList();
+});
+
+function refreshPinList() {
+  pinsUl.innerHTML = "";
+  pins.forEach(pin => {
+    const li = document.createElement("li");
+    li.textContent = pin.label;
+    li.style.cursor = "pointer";
+    li.onclick = () => {
+      window.scrollTo({ top: pin.y - 200, behavior: "smooth" });
+    };
+    pinsUl.appendChild(li);
+  });
+}
+
+document.getElementById("clear-pins").onclick = () => {
+  pins = [];
+  pinsUl.innerHTML = "";
+  document.querySelectorAll(".pin").forEach(p => p.remove());
+};
+</script>
